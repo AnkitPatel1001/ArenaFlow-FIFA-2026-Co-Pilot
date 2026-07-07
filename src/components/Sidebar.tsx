@@ -36,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" role="complementary" aria-label="ArenaFlow Navigation Sidebar">
       <div>
         <div className="logo-container">
           <div className="logo-icon">F</div>
@@ -46,7 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
-        <nav className="nav-links">
+        <nav className="nav-links" role="tablist" aria-label="Main Navigation Panels">
           {getNavItems().map((item) => {
             // If item is staff only and user is a fan, hide it (or vice-versa, keep it clean)
             if (item.staffOnly && userRole !== 'staff') {
@@ -57,6 +57,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             return (
               <button
                 key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`Switch view to ${item.name}`}
                 onClick={() => setView(item.id)}
                 className={`nav-item ${isActive ? 'active' : ''}`}
                 style={{ background: 'none', border: 'none', textAlign: 'left', width: '100%', cursor: 'pointer' }}
@@ -87,9 +91,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <div className="mode-toggle">
         <h4 className="mode-toggle-title">User Persona Select</h4>
-        <div className="toggle-btn-group">
+        <div className="toggle-btn-group" role="group" aria-label="User Persona Selector">
           <button 
+            type="button"
             className={`toggle-btn ${userRole === 'fan' ? 'active' : ''}`}
+            aria-pressed={userRole === 'fan'}
+            aria-label="Set user mode to FIFA Tournament Fan"
             onClick={() => {
               setRole('fan');
               if (currentView === 'incidents') {
@@ -101,7 +108,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             Fan
           </button>
           <button 
+            type="button"
             className={`toggle-btn ${userRole === 'staff' ? 'active' : ''}`}
+            aria-pressed={userRole === 'staff'}
+            aria-label="Set user mode to Stadium Operations Staff"
             onClick={() => setRole('staff')}
           >
             <Shield size={14} />

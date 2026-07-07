@@ -223,10 +223,14 @@ export const WayfindingMap: React.FC = () => {
       </div>
 
       {/* Map Dashboard Layout */}
-      <div className="map-container">
+      <div className="map-container" role="region" aria-label="Interactive Wayfinding Map Dashboard">
         
         {/* Stadium Diagram representation */}
-        <div className="stadium-vector">
+        <div 
+          className="stadium-vector" 
+          role="img" 
+          aria-label="MetLife Stadium map showing gates, restrooms, food, and transit locations with live wait times. Use Tab key to focus nodes, and press Enter to select."
+        >
           <div className="stadium-pitch">
             <div className="pitch-inner">METLIFE ARENA</div>
           </div>
@@ -239,6 +243,10 @@ export const WayfindingMap: React.FC = () => {
               <div
                 key={node.id}
                 className={`map-node ${color}`}
+                tabIndex={0}
+                role="button"
+                aria-pressed={isSelected}
+                aria-label={`${node.name}, Congestion is ${node.density}, Current queue wait time is ${node.queueTime} minutes.`}
                 style={{ 
                   left: `${node.x}%`, 
                   top: `${node.y}%`,
@@ -248,13 +256,19 @@ export const WayfindingMap: React.FC = () => {
                   zIndex: isSelected ? 11 : 5
                 }}
                 onClick={() => setSelectedNode(node)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedNode(node);
+                  }
+                }}
               >
                 {node.type === 'gate' && 'G'}
                 {node.type === 'restroom' && 'WC'}
                 {node.type === 'food' && 'F'}
                 {node.type === 'transit' && 'T'}
                 
-                <span className="map-label">
+                <span className="map-label" aria-hidden="true">
                   {node.name.split(' ')[0]} ({node.queueTime}m)
                 </span>
               </div>

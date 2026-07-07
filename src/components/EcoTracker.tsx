@@ -110,6 +110,7 @@ export const EcoTracker: React.FC<EcoTrackerProps> = ({ ecoPoints, setEcoPoints 
               {actions.map((act) => (
                 <button
                   key={act.id}
+                  type="button"
                   className={`eco-btn ${actionType === act.id ? 'active' : ''}`}
                   onClick={() => setActionType(act.id)}
                 >
@@ -125,17 +126,23 @@ export const EcoTracker: React.FC<EcoTrackerProps> = ({ ecoPoints, setEcoPoints 
 
             <div className="incident-form" style={{ marginTop: '10px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span className="form-label">Scan Description / Ticket Reference</span>
+                <label htmlFor="eco-scan-input" className="form-label">Scan Description / Ticket Reference</label>
                 <input
                   type="text"
+                  id="eco-scan-input"
                   className="form-input"
+                  maxLength={500}
                   placeholder="Describe your bin recycling location or paste train ticket reference code."
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                 />
               </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: '11px', color: 'var(--text-muted)', marginTop: '-8px' }}>
+                <span>{500 - note.length} characters remaining</span>
+              </div>
 
               <button 
+                type="button"
                 className="btn-primary" 
                 style={{ background: 'var(--color-pitch)', color: 'var(--bg-primary)' }}
                 onClick={handleScanAction}

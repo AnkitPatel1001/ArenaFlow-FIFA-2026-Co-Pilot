@@ -686,8 +686,9 @@ body {
   border: 2px solid #fff;
 }
 
-.map-node:hover {
-  transform: scale(1.2);
+.map-node:hover, .map-node:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
   z-index: 10;
 }
 

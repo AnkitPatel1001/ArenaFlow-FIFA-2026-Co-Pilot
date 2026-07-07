@@ -52,27 +52,31 @@ export const FanAssistant: React.FC = () => {
 
   const handleSendMessage = async (text: string) => {
     if (!text.trim()) return;
+    
+    // Prevent sending overflow messages defensively
+    const truncatedText = text.substring(0, 500);
 
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
       sender: 'user',
-      text,
+      text: truncatedText,
       timestamp: new Date()
     };
 
-    setMessages(prev => [...prev, userMsg]);
+    // Keep history bounded to 50 entries to optimize DOM and memory footprint
+    setMessages(prev => [...prev, userMsg].slice(-50));
     setInputValue('');
     setIsTyping(true);
 
     try {
-      const response = await AIEngine.askStadiumAssistant(text, chatLang);
+      const response = await AIEngine.askStadiumAssistant(truncatedText, chatLang);
       const aiMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: 'ai',
         text: response,
         timestamp: new Date()
       };
-      setMessages(prev => [...prev, aiMsg]);
+      setMessages(prev => [...prev, aiMsg].slice(-50));
     } catch (err) {
       console.error(err);
     } finally {
@@ -173,21 +177,31 @@ export const FanAssistant: React.FC = () => {
               ))}
             </div>
 
-            <div className="chat-input-area">
-              <input
-                type="text"
-                className="chat-input"
-                placeholder={chatLang === 'es' ? 'Hazme una pregunta...' : chatLang === 'fr' ? 'Posez-moi une question...' : 'Ask a question about the stadium...'}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSendMessage(inputValue)}
-              />
-              <button 
-                className="chat-send-btn"
-                onClick={() => handleSendMessage(inputValue)}
-              >
-                <Send size={16} />
-              </button>
+            <div className="chat-input-area" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
+                <input
+                  type="text"
+                  id="chat-stadium-input"
+                  className="chat-input"
+                  maxLength={500}
+                  aria-label="Ask a question about stadium directions or guidelines"
+                  placeholder={chatLang === 'es' ? 'Hazme una pregunta (máx 500 carac.)...' : chatLang === 'fr' ? 'Posez-moi une question (max 500 carac.)...' : 'Ask about the stadium (max 500 chars)...'}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendMessage(inputValue)}
+                />
+                <button 
+                  type="button"
+                  className="chat-send-btn"
+                  aria-label="Send message to AI assistant"
+                  onClick={() => handleSendMessage(inputValue)}
+                >
+                  <Send size={16} />
+                </button>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: '11px', color: 'var(--text-muted)' }}>
+                <span>{500 - inputValue.length} characters remaining</span>
+              </div>
             </div>
           </div>
         </div>
@@ -221,11 +235,17 @@ export const FanAssistant: React.FC = () => {
               </select>
             </div>
             <textarea
+              id="translation-src-textarea"
               className="translation-textarea"
-              placeholder="Type something to translate (e.g. 'Excuse me, where is Section 120?')"
+              maxLength={500}
+              aria-label="Enter text to translate"
+              placeholder="Type to translate (e.g. 'Excuse me, where is Section 120?') [Max 500 chars]"
               value={sourceText}
               onChange={(e) => setSourceText(e.target.value)}
             />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: '11px', color: 'var(--text-muted)', marginTop: '-5px' }}>
+              <span>{500 - sourceText.length} characters remaining</span>
+            </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'center' }}>

@@ -93,16 +93,22 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({ incidents, setIncide
             
             <div className="incident-form">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span className="form-label">Plain Text Incident Description</span>
+                <label htmlFor="incident-log-textarea" className="form-label">Plain Text Incident Description</label>
                 <textarea
+                  id="incident-log-textarea"
                   className="form-input form-textarea"
-                  placeholder="Example: 'There is a water spill in the level 1 toilet near section 118, the floor is slippery and people might fall down.'"
+                  maxLength={500}
+                  placeholder="Example: 'There is a water spill in the level 1 toilet near section 118, the floor is slippery...'"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                 />
               </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: '11px', color: 'var(--text-muted)', marginTop: '-8px' }}>
+                <span>{500 - inputText.length} characters remaining</span>
+              </div>
 
               <button 
+                type="button"
                 className="btn-primary" 
                 onClick={handleParseIncident}
                 disabled={isParsing || !inputText.trim()}
@@ -172,6 +178,7 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({ incidents, setIncide
                 )}
 
                 <button 
+                  type="button"
                   className="btn-primary" 
                   style={{ background: 'var(--color-pitch)', color: 'var(--bg-primary)' }}
                   onClick={handleDispatch}
@@ -255,6 +262,7 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({ incidents, setIncide
 
                     {allChecked && (
                       <button 
+                        type="button"
                         className="btn-primary"
                         style={{ alignSelf: 'flex-end', marginTop: '10px', background: 'var(--color-pitch)', padding: '6px 14px', fontSize: '12px' }}
                         onClick={() => resolveIncident(inc.id)}

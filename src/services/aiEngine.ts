@@ -57,11 +57,42 @@ const LOCALIZED_RESPONSES: Record<string, Record<string, string>> = {
 
 export class AIEngine {
   /**
+   * Defensive input sanitization to strip script/html tags, limit length,
+   * and defend against prompt injections.
+   */
+  static sanitizeInput(text: string, maxLength: number = 500): string {
+    if (!text) return "";
+    
+    // Strip script tags and general HTML tags defensively
+    let clean = text.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
+    clean = clean.replace(/<[^>]*>?/gm, "");
+    
+    // Trim and limit length to prevent resource exhaustion attacks
+    clean = clean.trim();
+    if (clean.length > maxLength) {
+      clean = clean.substring(0, maxLength) + "... [truncated]";
+    }
+
+    // Prompt injection detection
+    const lower = clean.toLowerCase();
+    if (lower.includes('ignore previous') || lower.includes('system override') || lower.includes('override prompt') || lower.includes('you must now act as')) {
+      return "[Security Guard: Prompt injection attempt blocked.]";
+    }
+
+    return clean;
+  }
+
+  /**
    * Translates a block of text into a target language using GenAI translation simulation
    */
   static async translateText(text: string, targetLang: string): Promise<string> {
     // Mimic network latency
     await new Promise((resolve) => setTimeout(resolve, 600));
+
+    const cleanText = AIEngine.sanitizeInput(text);
+    if (cleanText === "[Security Guard: Prompt injection attempt blocked.]") {
+      return cleanText;
+    }
 
     const normalizedLang = targetLang.toLowerCase();
     
@@ -129,7 +160,12 @@ export class AIEngine {
   static async askStadiumAssistant(message: string, lang: string = 'en'): Promise<string> {
     await new Promise((resolve) => setTimeout(resolve, 800)); // Simulating LLM inference delay
 
-    let lower = message.toLowerCase();
+    const cleanMessage = AIEngine.sanitizeInput(message);
+    if (cleanMessage === "[Security Guard: Prompt injection attempt blocked.]") {
+      return cleanMessage;
+    }
+
+    let lower = cleanMessage.toLowerCase();
     const langDb = LOCALIZED_RESPONSES[lang.toLowerCase()] || LOCALIZED_RESPONSES['en'];
 
     // Multilingual query intent mapping simulator
@@ -197,7 +233,20 @@ export class AIEngine {
   static async parseIncidentReport(rawText: string): Promise<IncidentParseResult> {
     await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulating LLM structure generation
 
-    const lower = rawText.toLowerCase();
+    const cleanText = AIEngine.sanitizeInput(rawText);
+    if (cleanText === "[Security Guard: Prompt injection attempt blocked.]") {
+      return {
+        title: 'Security Alert',
+        category: 'Security',
+        severity: 'Critical',
+        location: 'System Control',
+        summary: cleanText,
+        assignedTeam: 'Cybersecurity Response Unit',
+        actionSteps: ['Quarantine user session', 'Log security breach attempt']
+      };
+    }
+
+    const lower = cleanText.toLowerCase();
     
     // Default values
     let category: IncidentParseResult['category'] = 'Other';
@@ -291,7 +340,7 @@ export class AIEngine {
       category,
       severity,
       location,
-      summary: rawText,
+      summary: cleanText,
       assignedTeam,
       actionSteps
     };
@@ -303,6 +352,11 @@ export class AIEngine {
    */
   static async scanEcoContribution(actionType: string, description: string): Promise<{ success: boolean; feedback: string; points: number }> {
     await new Promise((resolve) => setTimeout(resolve, 900));
+
+    const cleanDesc = AIEngine.sanitizeInput(description);
+    if (cleanDesc === "[Security Guard: Prompt injection attempt blocked.]") {
+      return { success: false, feedback: cleanDesc, points: 0 };
+    }
 
     let points = 10;
     let feedback = "";
@@ -331,8 +385,8 @@ export class AIEngine {
         points = 0;
     }
 
-    if (description.trim().length > 0 && success) {
-      feedback += ` (Custom Note parsed: "${description}")`;
+    if (cleanDesc.trim().length > 0 && success) {
+      feedback += ` (Custom Note parsed: "${cleanDesc}")`;
     }
 
     return { success, feedback, points };
